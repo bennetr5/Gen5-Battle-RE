@@ -1,0 +1,5 @@
+# Claude related files
+.claude
+
+# Build files
+build/
