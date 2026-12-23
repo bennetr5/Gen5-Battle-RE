@@ -4,7 +4,8 @@ Reverse engineering the battle system of Generation 5 Pokemon single battles, as
 
 ## Status
 
-The data model is in place. Running the program prints every Pokemon in the Pokedex with its typing and level 100 stats.
+The data model is in place. Running the program prints every Pokemon in the Pokedex with its typing and level 100 stats, and
+and a randomized moveset from the Pokemon's learnset
 
 Implemented:
 
@@ -16,10 +17,9 @@ Implemented:
 - Learnset checks when building a Pokemon
 
 Not yet implemented:
-
+- Battle System
 - Turn order, damage calculation and move effects
 - Ability and item effects
-- Moves only obtainable from events or earlier generations
 - Interactive play
 
 ## Requirements
