@@ -5,7 +5,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(gen5 src/move.cpp src/pokedex_data.cpp src/pokemon.cpp)
+add_library(gen5 src/move.cpp src/movedex.cpp src/movedex_data.cpp
+                 src/pokedex_data.cpp src/pokemon.cpp)
 target_include_directories(gen5 PUBLIC include)
 target_compile_options(gen5 PRIVATE -Wall -Wextra -Wpedantic)
 
