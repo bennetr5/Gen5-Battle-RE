@@ -24,7 +24,7 @@ int natureTenths(Nature nature, Stat stat) {
 }
 
 int computeStat(Stat stat, int base, int iv, int ev, int level, Nature nature) {
-    const int core = (2 * base + iv + ev / 4) * level / 100;
+    const int core = (2 * base + iv + (ev / 4)) * level / 100;
     if (stat == Stat::HP) {
         return base == 1 ? 1 : core + level + 10; // base 1 HP is Shedinja
     }
@@ -45,12 +45,12 @@ Pokemon::Pokemon(const Species& species, const PokemonSet& set)
       types_{species.type1, species.type2},
       baseAbility_(set.ability),
       ability_(set.ability),
-      item_(set.item),
+      item_(set.heldItem),
       moves_(set.moves) {
     require(level_ >= 1 && level_ <= 100, "level must be 1-100");
     require(friendship_ >= 0 && friendship_ <= 255, "friendship must be 0-255");
-    require(!moves_.empty() && moves_.size() <= kMaxMoves, "need 1-4 moves");
-
+    require(!moves_.empty() && moves_.size() <= kMaxMoves, "must have 1-4 moves");
+    
     int evTotal = 0;
     for (std::size_t i = 0; i < kStatCount; ++i) {
         require(species_.baseStats[i] > 0, "base stats must be positive");

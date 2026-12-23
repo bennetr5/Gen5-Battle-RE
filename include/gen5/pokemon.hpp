@@ -11,7 +11,7 @@
 namespace gen5 {
 
 struct Species {
-    SpeciesId id = 0;
+    SpeciesId id = 0; // Pokedex Number
     std::string name;
     Type type1 = Type::Normal;
     Type type2 = Type::None;
@@ -26,11 +26,11 @@ struct PokemonSet {
     Gender gender = Gender::Genderless;
     Nature nature = Nature::Hardy;
     StatArray ivs{31, 31, 31, 31, 31, 31};
-    StatArray evs{};
+    StatArray evs{}; // Sum of EV array cannot be over 255
     AbilityId ability = 0;
-    ItemId item = 0;
+    ItemId heldItem = 0;
     int friendship = 255;
-    std::vector<Move> moves; // 1 to 4
+    std::vector<Move> moves;
 };
 
 // Cleared on switch out.
@@ -52,6 +52,7 @@ struct VolatileState {
     bool infatuated = false;
     bool leechSeeded = false;
     bool tormented = false;
+    bool taunted = false;
 };
 
 class Pokemon {

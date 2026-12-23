@@ -16,7 +16,7 @@ Move::Move(MoveData data, int ppUps) : data_(std::move(data)) {
 }
 
 bool Move::use(int amount) {
-    if (pp_ == 0) return false;
+    if (pp_ <= 0) return false;
     pp_ -= std::clamp(amount, 0, pp_);
     return true;
 }

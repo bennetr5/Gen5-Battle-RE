@@ -11,13 +11,14 @@ enum class MoveCategory : std::uint8_t { Physical, Special, Status };
 struct MoveData {
     MoveId id = 0;
     std::string name;
-    Type type = Type::Normal;
+    Type type = Type::None;
     MoveCategory category = MoveCategory::Status;
     int power = 0;    // 0: no fixed power
     int accuracy = 0; // 0: skips the accuracy check
     int pp = 0;
     int priority = 0;
     bool contact = false;
+    bool isPunch = false;
 };
 
 class Move {
@@ -35,6 +36,7 @@ public:
     int accuracy() const { return data_.accuracy; }
     int priority() const { return data_.priority; }
     bool makesContact() const { return data_.contact; }
+    bool isPunch() const { return data_.isPunch; }
 
     int pp() const { return pp_; }
     int maxPp() const { return maxPp_; }

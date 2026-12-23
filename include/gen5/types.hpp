@@ -17,7 +17,7 @@ enum class Stat : std::uint8_t { HP, Attack, Defense, SpAttack, SpDefense, Speed
 inline constexpr std::size_t kStatCount = 6;
 
 enum class BoostStat : std::uint8_t {
-    Attack, Defense, SpAttack, SpDefense, Speed, Accuracy, Evasion
+    Attack, Defense, SpAtk, SpDef, Speed, Accuracy, Evasion
 };
 inline constexpr std::size_t kBoostCount = 7;
 
@@ -31,7 +31,7 @@ enum class Nature : std::uint8_t {
 };
 
 enum class Status : std::uint8_t {
-    None, Burn, Freeze, Paralysis, Poison, Toxic, Sleep
+    None, Burn, Freeze, Paralysis, Poison, Toxic, Sleep, Confusion
 };
 
 enum class Gender : std::uint8_t { Genderless, Male, Female };
