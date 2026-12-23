@@ -1,5 +1,7 @@
+#include "gen5/movedex.hpp"
 #include "gen5/pokedex.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 
@@ -53,7 +55,9 @@ static void testStats() {
 
     const Species shedinja{292, "Shedinja", Type::Bug, Type::Ghost,
                            {1, 90, 45, 30, 30, 40}, 12};
-    CHECK(Pokemon(shedinja, exampleSet()).maxHp() == 1);
+    PokemonSet set = exampleSet();
+    set.moves = {Move(movedex()[10 - 1])}; // Scratch
+    CHECK(Pokemon(shedinja, set).maxHp() == 1);
 }
 
 static void testValidation() {
@@ -68,6 +72,14 @@ static void testValidation() {
     CHECK(rejects(set));
     set = exampleSet();
     set.moves.clear();
+    CHECK(rejects(set));
+    set = exampleSet();
+    set.moves.push_back(set.moves[0]);
+    CHECK(rejects(set));
+    set = exampleSet();
+    set.moves.push_back(Move(movedex()[57 - 1])); // Surf
+    CHECK(!rejects(set));
+    set.moves.push_back(Move(movedex()[105 - 1])); // Recover
     CHECK(rejects(set));
 }
 
@@ -132,6 +144,28 @@ static void testMovesAndSwitching() {
     CHECK(p.stage(BoostStat::Evasion) == 0);
 }
 
+static bool rejectsAdd(Pokemon& p, const char* name) {
+    try {
+        p.addMove(name);
+    } catch (const std::invalid_argument&) {
+        return true;
+    }
+    return false;
+}
+
+static void testAddMove() {
+    Pokemon p(garchomp, exampleSet());
+    CHECK(rejectsAdd(p, "Not A Move"));
+    CHECK(rejectsAdd(p, "Recover"));
+    CHECK(rejectsAdd(p, "Earthquake"));
+    p.addMove("Surf");
+    CHECK(p.moveCount() == 3 && p.move(2).id() == 57);
+    CHECK(p.move(2).pp() == p.move(2).maxPp());
+    p.addMove("Dragon Claw");
+    CHECK(rejectsAdd(p, "Fire Blast"));
+    CHECK(p.moveCount() == 4);
+}
+
 static void testPokedex() {
     const auto& dex = pokedex();
     CHECK(dex.size() == 649);
@@ -146,7 +180,38 @@ static void testPokedex() {
     CHECK(dex[445 - 1].baseStats == garchomp.baseStats);
 }
 
+static void testMovedex() {
+    const auto& dex = movedex();
+    CHECK(dex.size() == 559);
+    for (std::size_t i = 0; i < dex.size(); ++i) {
+        CHECK(dex[i].id == i + 1);
+        Move{dex[i]};
+    }
+
+    // Values that later generations changed.
+    CHECK(dex[53 - 1].power == 95);          // Flamethrower
+    CHECK(dex[33 - 1].power == 50);          // Tackle
+    CHECK(dex[204 - 1].type == Type::Normal); // Charm
+    CHECK(dex[9 - 1].isPunch && dex[9 - 1].contact); // Thunder Punch
+
+    CHECK(dex[295 - 1].power == 70);    // Luster Purge
+    CHECK(dex[502 - 1].priority == 1);  // Ally Switch
+    CHECK(dex[515 - 1].contact);        // Final Gambit
+
+    CHECK(canLearn(445, 89));  // Garchomp, Earthquake
+    CHECK(!canLearn(129, 89)); // Magikarp
+    for (MoveId id : learnset(4)) CHECK(canLearn(6, id));
+    const auto sketchers = learners(166);
+    CHECK(sketchers.size() == 1 && sketchers[0] == 235);
+    for (const Species& s : pokedex()) {
+        CHECK(!learnset(s.id).empty());
+        CHECK(std::is_sorted(learnset(s.id).begin(), learnset(s.id).end()));
+    }
+}
+
 int main() {
+    testMovedex();
+    testAddMove();
     testPokedex();
     testStats();
     testValidation();

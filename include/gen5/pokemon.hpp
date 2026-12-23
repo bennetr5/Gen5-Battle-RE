@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace gen5 {
@@ -114,6 +115,9 @@ public:
     std::size_t moveCount() const { return moves_.size(); }
     const Move& move(std::size_t slot) const { return moves_.at(slot); }
     std::optional<std::size_t> findMove(MoveId id) const;
+    // Throws std::invalid_argument if the name is unknown, the species cannot
+    // learn it, it is already known or all slots are full.
+    void addMove(std::string_view name);
     // Removes up to `amount` PP (2 under Pressure). False if none was left.
     bool usePp(std::size_t slot, int amount = 1);
     bool hasUsableMove() const; // false means Struggle

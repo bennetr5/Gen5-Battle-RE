@@ -1,4 +1,5 @@
 #include "gen5/pokemon.hpp"
+#include "gen5/movedex.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -50,6 +51,10 @@ Pokemon::Pokemon(const Species& species, const PokemonSet& set)
     require(level_ >= 1 && level_ <= 100, "level must be 1-100");
     require(friendship_ >= 0 && friendship_ <= 255, "friendship must be 0-255");
     require(!moves_.empty() && moves_.size() <= kMaxMoves, "must have 1-4 moves");
+    for (std::size_t i = 0; i < moves_.size(); ++i) {
+        require(canLearn(species_.id, moves_[i].id()), "species cannot learn move");
+        require(findMove(moves_[i].id()) == i, "duplicate move");
+    }
     
     int evTotal = 0;
     for (std::size_t i = 0; i < kStatCount; ++i) {
@@ -131,6 +136,17 @@ std::optional<std::size_t> Pokemon::findMove(MoveId id) const {
         if (moves_[i].id() == id) return i;
     }
     return std::nullopt;
+}
+
+void Pokemon::addMove(std::string_view name) {
+    require(moves_.size() < kMaxMoves, "all move slots are full");
+    const auto& dex = movedex();
+    const auto data = std::find_if(dex.begin(), dex.end(),
+                                   [&](const MoveData& m) { return m.name == name; });
+    require(data != dex.end(), "unknown move");
+    require(canLearn(species_.id, data->id), "species cannot learn move");
+    require(!findMove(data->id), "duplicate move");
+    moves_.emplace_back(*data);
 }
 
 bool Pokemon::usePp(std::size_t slot, int amount) {
