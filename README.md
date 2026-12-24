@@ -4,8 +4,7 @@ Reverse engineering the battle system of Generation 5 Pokemon single battles, as
 
 ## Status
 
-The data model is in place. Running the program prints every Pokemon in the Pokedex with its typing and level 100 stats, and
-and a randomized moveset from the Pokemon's learnset
+The data model is in place. Running the program starts a prompt where you can create Pokemon.
 
 Implemented:
 
@@ -15,6 +14,7 @@ Implemented:
 - Moves with PP and PP Ups
 - All 559 moves with Gen 5 values, and each species' BW/B2W2 learnset (including pre-evolution moves)
 - Learnset checks when building a Pokemon
+- `/create`, `/dex` and `/moves` commands
 
 Not yet implemented:
 - Battle System
@@ -38,11 +38,13 @@ cmake --build build
 ./build/battle_sim
 ```
 
-Sample output (moves are random on each run):
+At the prompt, create a Pokemon with a level (1-100) and one to four moves it can learn:
 
 ```
-#132 Ditto Lv. 100 [Normal] HP 237 Atk 132 Def 132 SpA 132 SpD 132 Spe 132 Moveset Transform
+/create <pokemon> <level> <move1> [move2] [move3] [move4]
 ```
+
+Names ignore case, spaces and punctuation, so `"Dragon Claw"`, `dragon-claw` and `dragonclaw` all work. Names with spaces need quotes. The Nidorans are `nidoran-f` and `nidoran-m`. `/dex` lists every Pokemon with its type and base stats. `/moves <pokemon>` lists the moves a Pokemon can learn. Enter `/quit` to exit.
 
 ## Tests
 
@@ -62,7 +64,8 @@ ctest --test-dir build --output-on-failure
 | `include/gen5/pokedex.hpp`, `src/pokedex_data.cpp` | Species table (generated) |
 | `include/gen5/movedex.hpp`, `src/movedex.cpp` | Move and learnset lookup |
 | `src/movedex_data.cpp` | Move and learnset tables (generated) |
-| `src/main.cpp` | `battle_sim` entry point |
+| `include/gen5/command.hpp`, `src/command.cpp` | All prompt commands |
+| `src/main.cpp` | `battle_sim` prompt |
 | `tests/pokemon_test.cpp` | Tests |
 | `tools/generate_pokedex.py` | Pokedex generator |
 | `tools/generate_movedex.py` | Movedex generator |

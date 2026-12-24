@@ -1,8 +1,10 @@
+#include "gen5/command.hpp"
 #include "gen5/movedex.hpp"
 #include "gen5/pokedex.hpp"
 
 #include <algorithm>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 using namespace gen5;
@@ -166,6 +168,58 @@ static void testAddMove() {
     CHECK(p.moveCount() == 4);
 }
 
+static bool rejectsCreate(const char* args) {
+    try {
+        createPokemon(args);
+    } catch (const std::invalid_argument&) {
+        return true;
+    }
+    return false;
+}
+
+static void testCreate() {
+    const Pokemon p = createPokemon("garchomp 50 earthquake \"Dragon Claw\" swords-dance");
+    CHECK(p.speciesId() == 445 && p.level() == 50 && p.moveCount() == 3);
+    CHECK(createPokemon("Garchomp 1 Surf").level() == 1);
+    CHECK(createPokemon("Garchomp 100 Surf").level() == 100);
+    CHECK(createPokemon("nidoran-f 5 Scratch").speciesId() == 29);
+    CHECK(createPokemon("nidoran-m 5 Peck").speciesId() == 32);
+    CHECK(createPokemon("\"Mr. Mime\" 5 Psychic").speciesId() == 122);
+
+    CHECK(rejectsCreate(""));
+    CHECK(rejectsCreate("Garchomp 50"));
+    CHECK(rejectsCreate("Garchomp 50 Surf Earthquake Outrage Crunch Slash"));
+    CHECK(rejectsCreate("Agumon 50 Surf"));
+    CHECK(rejectsCreate("Garchomp 0 Surf"));
+    CHECK(rejectsCreate("Garchomp 101 Surf"));
+    CHECK(rejectsCreate("Garchomp 5x Surf"));
+    CHECK(rejectsCreate("Garchomp 99999999999 Surf"));
+    CHECK(rejectsCreate("Garchomp 50 Splashy"));
+    CHECK(rejectsCreate("Garchomp 50 Recover"));
+    CHECK(rejectsCreate("Garchomp 50 Surf surf"));
+}
+
+static void testRunCommand() {
+    std::ostringstream out;
+    CHECK(runCommand("", out) && out.str().empty());
+    CHECK(runCommand("/dex", out));
+    CHECK(out.str().find("Genesect") != std::string::npos);
+    out.str("");
+    CHECK(runCommand("/create Garchomp 101 Surf", out));
+    CHECK(out.str() == "Error: level must be 1-100\n");
+    out.str("");
+    CHECK(runCommand("/moves mr. mime", out));
+    CHECK(out.str().starts_with("Mr. Mime Learnset"));
+    CHECK(out.str().find("Psychic") != std::string::npos);
+    out.str("");
+    CHECK(runCommand("/moves Agumon", out));
+    CHECK(out.str() == "Error: unknown Pokemon: Agumon\n");
+    out.str("");
+    CHECK(runCommand("/moves", out));
+    CHECK(out.str() == "Error: usage: /moves <pokemon>\n");
+    CHECK(!runCommand("/quit", out));
+}
+
 static void testPokedex() {
     const auto& dex = pokedex();
     CHECK(dex.size() == 649);
@@ -213,6 +267,8 @@ int main() {
     testMovedex();
     testAddMove();
     testPokedex();
+    testCreate();
+    testRunCommand();
     testStats();
     testValidation();
     testStages();
