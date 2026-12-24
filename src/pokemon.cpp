@@ -52,7 +52,9 @@ Pokemon::Pokemon(const Species& species, const PokemonSet& set)
     require(friendship_ >= 0 && friendship_ <= 255, "friendship must be 0-255");
     require(!moves_.empty() && moves_.size() <= kMaxMoves, "must have 1-4 moves");
     for (std::size_t i = 0; i < moves_.size(); ++i) {
-        require(canLearn(species_.id, moves_[i].id()), "species cannot learn move");
+        if (!canLearn(species_.id, moves_[i].id())) {
+            throw std::invalid_argument(species_.name + " cannot learn " + moves_[i].name());
+        }
         require(findMove(moves_[i].id()) == i, "duplicate move");
     }
     
@@ -140,10 +142,8 @@ std::optional<std::size_t> Pokemon::findMove(MoveId id) const {
 
 void Pokemon::addMove(std::string_view name) {
     require(moves_.size() < kMaxMoves, "all move slots are full");
-    const auto& dex = movedex();
-    const auto data = std::find_if(dex.begin(), dex.end(),
-                                   [&](const MoveData& m) { return m.name == name; });
-    require(data != dex.end(), "unknown move");
+    const MoveData* data = findMoveByName(name);
+    require(data != nullptr, "unknown move");
     require(canLearn(species_.id, data->id), "species cannot learn move");
     require(!findMove(data->id), "duplicate move");
     moves_.emplace_back(*data);
