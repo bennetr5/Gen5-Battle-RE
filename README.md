@@ -14,7 +14,7 @@ Implemented:
 - Moves with PP and PP Ups
 - All 559 moves with Gen 5 values, and each species' BW/B2W2 learnset (including pre-evolution moves)
 - Learnset checks when building a Pokemon
-- `/create`, `/dex` and `/moves` commands
+- `/create`, `/createdpokemon`, `/removepokemon`, `/dex` and `/moves` commands
 
 Not yet implemented:
 - Battle System
@@ -45,7 +45,7 @@ At the prompt, create a Pokemon with a level (1-100) and one to four moves it ca
 /create <pokemon> <level> <move1> [move2] [move3] [move4]
 ```
 
-Names ignore case, spaces and punctuation, so `"Dragon Claw"`, `dragon-claw` and `dragonclaw` all work. Names with spaces need quotes. The Nidorans are `nidoran-f` and `nidoran-m`. `/dex` lists every Pokemon with its type and base stats. `/moves <pokemon>` lists the moves a Pokemon can learn. Enter `/quit` to exit.
+Names ignore case, spaces and punctuation, so `"Dragon Claw"`, `dragon-claw` and `dragonclaw` all work. Names with spaces need quotes. The Nidorans are `nidoran-f` and `nidoran-m`. `/dex` lists every Pokemon with its type and base stats. `/moves <pokemon>` lists the moves a Pokemon can learn. Each created Pokemon gets its own ID, so several of the same species can be told apart. `/createdpokemon` lists them and `/removepokemon <pkmnID>` removes one. They are kept until you exit. Enter `/quit` to exit.
 
 ## Tests
 
