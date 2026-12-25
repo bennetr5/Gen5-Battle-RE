@@ -26,6 +26,7 @@ Not yet implemented:
 
 - CMake 3.20 or newer
 - A C++20 compiler
+- The readline or libedit development library (included with macOS developer tools)
 - Python 3, only to regenerate the data tables
 
 ## Build and run

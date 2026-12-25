@@ -11,7 +11,8 @@ target_include_directories(gen5 PUBLIC include)
 target_compile_options(gen5 PRIVATE -Wall -Wextra -Wpedantic)
 
 add_executable(battle_sim src/main.cpp)
-target_link_libraries(battle_sim PRIVATE gen5)
+find_library(READLINE_LIBRARY NAMES readline edit REQUIRED)
+target_link_libraries(battle_sim PRIVATE gen5 ${READLINE_LIBRARY})
 
 enable_testing()
 add_executable(pokemon_test tests/pokemon_test.cpp)
