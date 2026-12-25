@@ -1,7 +1,12 @@
 #include "gen5/command.hpp"
 
+#include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <string>
+
+#include <readline/history.h>
+#include <readline/readline.h>
 
 int main() {
     std::cout << "\n\033[31m          |========================================|\n"
@@ -13,8 +18,12 @@ int main() {
               << "\033[97m          |========================================|\033[0m\n\n";
 
     std::cout << "Try /help to list all commands!\n\n";
-    for (std::string line; std::cout << "> " && std::getline(std::cin, line);) {
+    while (true) {
+        std::cout.flush();
+        const std::unique_ptr<char, decltype(&std::free)> input(readline("> "), &std::free);
+        if (!input) break;
+        const std::string line = input.get();
+        if (!line.empty()) add_history(input.get());
         if (!gen5::runCommand(line, std::cout)) break;
     }
 }
-
