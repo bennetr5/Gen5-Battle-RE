@@ -117,11 +117,17 @@ Pokemon createPokemon(const std::string& args) {
 }
 
 void printHelp(std::ostream& out) {
-    out << "/create <pokemon> <level> <move1> [move2] [move3] [move4]       Create a Pokemon with a specified level and moveset.\n"
-           "/dex                                                            List all Pokemon in the Gen 5 Pokedex, including number, name, type, and base stats.\n"
-           "/moves <pokemon>                                                List the learnset of a specified Pokemon.\n"
-           "/quit, /exit                                                    Exit the program.\n"
-           "/help                                                           List all commands\n";
+    out << "/create <pokemon> <level> <move1> [... move4]     Create a Pokemon with a specified level and moveset.\n"
+           "/dex                                              List all Pokemon in the Gen 5 Pokedex.\n"
+           "/moves <pokemon>                                  List the learnset of a specified Pokemon.\n"
+           "/quit, /exit                                      Exit the program.\n"
+           "/about                                            About the application.\n" 
+           "/help                                             List all commands.\n";
+}
+
+void about(std::ostream& out) {
+    out << "We are a terminal based battle simulator based on Generation 5 Battle Mechanics!\n"
+        << "Found a bug or request a feature? Create an issue here: https://github.com/bennetr5/Gen5-Battle-RE\n";
 }
 
 bool runCommand(const std::string& line, std::ostream& out) {
@@ -133,6 +139,9 @@ bool runCommand(const std::string& line, std::ostream& out) {
     if (command == "/quit" || command == "/exit") return false;
     if (command == "/help") {
         printHelp(out);
+    }
+    else if (command == "/about") {
+        about(out);
     }
     else if (command == "/dex") {
         printDex(out);
@@ -151,6 +160,7 @@ bool runCommand(const std::string& line, std::ostream& out) {
     else if (!command.empty()) {
         out << "unknown command: " << command << '\n';
     }
+    if (!command.empty()) out << '\n';
     return true;
 }
 

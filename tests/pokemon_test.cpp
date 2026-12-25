@@ -206,17 +206,17 @@ static void testRunCommand() {
     CHECK(out.str().find("Genesect") != std::string::npos);
     out.str("");
     CHECK(runCommand("/create Garchomp 101 Surf", out));
-    CHECK(out.str() == "Error: level must be 1-100\n");
+    CHECK(out.str() == "Error: level must be 1-100\n\n");
     out.str("");
     CHECK(runCommand("/moves mr. mime", out));
     CHECK(out.str().starts_with("Mr. Mime Learnset"));
     CHECK(out.str().find("Psychic") != std::string::npos);
     out.str("");
     CHECK(runCommand("/moves Agumon", out));
-    CHECK(out.str() == "Error: unknown Pokemon: Agumon\n");
+    CHECK(out.str() == "Error: unknown Pokemon: Agumon\n\n");
     out.str("");
     CHECK(runCommand("/moves", out));
-    CHECK(out.str() == "Error: usage: /moves <pokemon>\n");
+    CHECK(out.str() == "Error: usage: /moves <pokemon>\n\n");
     CHECK(!runCommand("/quit", out));
 }
 
