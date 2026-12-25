@@ -28,6 +28,33 @@ void printPokemon(const Pokemon& p, std::ostream& out) {
     out << '\n';
 }
 
+void printCreated(const PokemonBox& box, std::ostream& out) {
+    if (box.pokemon.empty()) out << "No Pokemon created yet.\n";
+    for (const auto& [id, pokemon] : box.pokemon) {
+        out << '#' << id << ' ';
+        printPokemon(pokemon, out);
+    }
+}
+
+void removePokemon(const std::string& args, PokemonBox& box, std::ostream& out) {
+    std::istringstream stream(args);
+    std::string word, extra;
+    if (!(stream >> word) || stream >> extra) {
+        throw std::invalid_argument("usage: /removepokemon <pkmnID>");
+    }
+
+    int id = 0;
+    const char* end = word.data() + word.size();
+    const auto [parsed, error] = std::from_chars(word.data(), end, id);
+    const auto found = box.pokemon.find(id);
+    if (error != std::errc{} || parsed != end || found == box.pokemon.end()) {
+        throw std::invalid_argument("no Pokemon with ID " + word);
+    }
+
+    out << "Removed #" << id << ' ' << found->second.name() << '\n';
+    box.pokemon.erase(found);
+}
+
 void printMoveset(const std::string& pName, std::ostream& out) {
     if (pName.find_first_not_of(" \t") == std::string::npos) {
         throw std::invalid_argument("usage: /moves <pokemon>");
@@ -118,6 +145,8 @@ Pokemon createPokemon(const std::string& args) {
 
 void printHelp(std::ostream& out) {
     out << "/create <pokemon> <level> <move1> [... move4]     Create a Pokemon with a specified level and moveset.\n"
+           "/createdpokemon                                   List the Pokemon you have created.\n"
+           "/removepokemon <pkmnID>                           Remove a created Pokemon by its ID.\n"
            "/dex                                              List all Pokemon in the Gen 5 Pokedex.\n"
            "/moves <pokemon>                                  List the learnset of a specified Pokemon.\n"
            "/quit, /exit                                      Exit the program.\n"
@@ -130,7 +159,7 @@ void about(std::ostream& out) {
         << "Found a bug or request a feature? Create an issue here: https://github.com/bennetr5/Gen5-Battle-RE\n";
 }
 
-bool runCommand(const std::string& line, std::ostream& out) {
+bool runCommand(const std::string& line, PokemonBox& box, std::ostream& out) {
     std::istringstream stream(line);
     std::string command, args;
     stream >> command;
@@ -146,10 +175,19 @@ bool runCommand(const std::string& line, std::ostream& out) {
     else if (command == "/dex") {
         printDex(out);
     } 
-    else if (command == "/create" || command == "/moves") {
-        try {
+    else if (command == "/createdpokemon") {
+        printCreated(box, out);
+    }
+    else if (command == "/create" || command == "/moves" || command == "/removepokemon") {
+        try {         
             if (command == "/create") {
-                printPokemon(createPokemon(args), out);
+                const int id = box.nextId;
+                const auto added = box.pokemon.emplace(id, createPokemon(args)).first;
+                ++box.nextId;
+                out << '#' << id << ' ';
+                printPokemon(added->second, out);
+            } else if (command == "/removepokemon") {
+                removePokemon(args, box, out);
             } else {
                 printMoveset(args, out);
             }

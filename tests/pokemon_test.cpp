@@ -201,23 +201,53 @@ static void testCreate() {
 
 static void testRunCommand() {
     std::ostringstream out;
-    CHECK(runCommand("", out) && out.str().empty());
-    CHECK(runCommand("/dex", out));
+    PokemonBox box;
+    CHECK(runCommand("", box, out) && out.str().empty());
+    CHECK(runCommand("/dex", box, out));
     CHECK(out.str().find("Genesect") != std::string::npos);
     out.str("");
-    CHECK(runCommand("/create Garchomp 101 Surf", out));
+    CHECK(runCommand("/create Garchomp 101 Surf", box, out));
     CHECK(out.str() == "Error: level must be 1-100\n\n");
     out.str("");
-    CHECK(runCommand("/moves mr. mime", out));
+    CHECK(runCommand("/moves mr. mime", box, out));
     CHECK(out.str().starts_with("Mr. Mime Learnset"));
     CHECK(out.str().find("Psychic") != std::string::npos);
     out.str("");
-    CHECK(runCommand("/moves Agumon", out));
+    CHECK(runCommand("/moves Agumon", box, out));
     CHECK(out.str() == "Error: unknown Pokemon: Agumon\n\n");
     out.str("");
-    CHECK(runCommand("/moves", out));
+    CHECK(runCommand("/moves", box, out));
     CHECK(out.str() == "Error: usage: /moves <pokemon>\n\n");
-    CHECK(!runCommand("/quit", out));
+    CHECK(!runCommand("/quit", box, out));
+}
+
+static void testPokemonBox() {
+    std::ostringstream out;
+    PokemonBox box;
+    const auto run = [&](const std::string& line) {
+        out.str("");
+        runCommand(line, box, out);
+        return out.str();
+    };
+
+    CHECK(run("/createdpokemon") == "No Pokemon created yet.\n\n");
+    CHECK(run("/create Garchomp 50 Surf").starts_with("#1 Garchomp Lv. 50"));
+    CHECK(run("/create Garchomp 60 Surf").starts_with("#2 Garchomp Lv. 60"));
+    run("/create Garchomp 101 Surf");
+    CHECK(box.pokemon.size() == 2);
+    CHECK(run("/removepokemon 2") == "Removed #2 Garchomp\n\n");
+    CHECK(run("/create Garchomp 70 Surf").starts_with("#3 "));
+
+    const std::string list = run("/createdpokemon");
+    CHECK(list.find("#1 ") != std::string::npos);
+    CHECK(list.find("#2 ") == std::string::npos);
+    CHECK(list.find("#3 ") != std::string::npos);
+
+    CHECK(run("/removepokemon 2") == "Error: no Pokemon with ID 2\n\n");
+    CHECK(run("/removepokemon 1x") == "Error: no Pokemon with ID 1x\n\n");
+    CHECK(run("/removepokemon") == "Error: usage: /removepokemon <pkmnID>\n\n");
+    CHECK(run("/removepokemon 1 3") == "Error: usage: /removepokemon <pkmnID>\n\n");
+    CHECK(box.pokemon.size() == 2);
 }
 
 static void testPokedex() {
@@ -269,6 +299,7 @@ int main() {
     testPokedex();
     testCreate();
     testRunCommand();
+    testPokemonBox();
     testStats();
     testValidation();
     testStages();
