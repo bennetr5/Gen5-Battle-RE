@@ -3,6 +3,7 @@
 #include "gen5/pokedex.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <iomanip>
 #include <sstream>
@@ -12,20 +13,42 @@
 namespace gen5 {
 namespace {
 
+// 256-color codes, since not every terminal supports 24-bit color.
+int typeColor(Type type) {
+    // Indexed by Type.
+    constexpr std::array<int, 18> colors{
+        15, 144, 202, 69, 220, 77, 116, 124, 133, 179,
+        141, 204, 142, 136, 60, 57, 95, 146};
+    return colors[static_cast<std::size_t>(type)];
+}
+
+void printMoveset(const Pokemon& p, std::ostream& out) {
+    const char* border = "|---------------|---------------|\n";
+    out << border;
+    for (std::size_t i = 0; i < Pokemon::kMaxMoves; ++i) {
+        out << "| ";
+        // The escape codes stay outside setw so they don't count towards the width.
+        if (i < p.moveCount()) {
+            out << "\033[38;5;" << typeColor(p.move(i).type()) << 'm'
+                << std::left << std::setw(14) << p.move(i).name() << "\033[0m";
+        } else {
+            out << std::setw(14) << "";
+        }
+        if (i % 2) out << "|\n" << border;
+    }
+}
+
 void printPokemon(const Pokemon& p, std::ostream& out) {
-    out << p.name() << " Lv. " << p.level() << " [" << toString(p.type1());
-    if (p.type2() != Type::None) out << '/' << toString(p.type2());
-    out << "] HP " << p.stat(Stat::HP)
+    out << p.name() << " Lv. " << p.level() << " [" << "\033[38;5;" << typeColor(p.type1()) << 'm' << toString(p.type1());
+    if (p.type2() != Type::None) out << "\033[0m" << '/' << "\033[38;5;" << typeColor(p.type2()) << 'm' << toString(p.type2());
+    out << "\033[0m" << "] HP " << p.stat(Stat::HP)
         << " Atk " << p.stat(Stat::Attack)
         << " Def " << p.stat(Stat::Defense)
         << " SpA " << p.stat(Stat::SpAttack)
         << " SpD " << p.stat(Stat::SpDefense)
         << " Spe " << p.stat(Stat::Speed)
-        << " Moveset ";
-    for (std::size_t i = 0; i < p.moveCount(); ++i) {
-        out << (i ? ", " : "") << p.move(i).name();
-    }
-    out << '\n';
+        << '\n';
+    printMoveset(p, out);
 }
 
 void printCreated(const PokemonBox& box, std::ostream& out) {
@@ -55,7 +78,7 @@ void removePokemon(const std::string& args, PokemonBox& box, std::ostream& out) 
     box.pokemon.erase(found);
 }
 
-void printMoveset(const std::string& pName, std::ostream& out) {
+void printLearnset(const std::string& pName, std::ostream& out) {
     if (pName.find_first_not_of(" \t") == std::string::npos) {
         throw std::invalid_argument("usage: /moves <pokemon>");
     }
@@ -80,7 +103,8 @@ void printMoveset(const std::string& pName, std::ostream& out) {
         const char* category = m.category == MoveCategory::Physical ? "Physical"
                              : m.category == MoveCategory::Special  ? "Special"
                                                                     : "Status";
-        out << std::left << std::setw(16) << m.name
+        out << "\033[38;5;" << typeColor(m.type) << 'm'
+            << std::left << std::setw(16) << m.name << "\033[0m"
             << std::setw(10) << toString(m.type)
             << std::setw(8) << category << std::right
             << std::setw(5) << orDash(m.power)
@@ -98,13 +122,21 @@ void printDex(std::ostream& out) {
 
     out << "No.  Name         Type              HP Atk Def SpA SpD Spe\n";
     for (const Species& s : pokedex()) {
-        std::string type{toString(s.type1)};
-        if (s.type2 != Type::None) type += "/" + std::string{toString(s.type2)};
+        const auto colored = [](Type t) {
+            return "\033[38;5;" + std::to_string(typeColor(t)) + 'm'
+                + std::string{toString(t)} + "\033[0m";
+        };
+        std::string type = colored(s.type1);
+        std::size_t visible = toString(s.type1).size();
+        if (s.type2 != Type::None) {
+            type += "/" + colored(s.type2);
+            visible += 1 + toString(s.type2).size();
+        }
 
         out << std::right << std::setfill('0') << std::setw(3) << s.id
             << std::setfill(' ') << "  " << std::left
             << std::setw(width(s.name, 13)) << s.name
-            << std::setw(16) << type << std::right;
+            << type << std::string(16 - visible, ' ') << std::right;
         for (int stat : s.baseStats) out << std::setw(4) << stat;
         out << '\n';
     }
@@ -189,7 +221,7 @@ bool runCommand(const std::string& line, PokemonBox& box, std::ostream& out) {
             } else if (command == "/removepokemon") {
                 removePokemon(args, box, out);
             } else {
-                printMoveset(args, out);
+                printLearnset(args, out);
             }
         } catch (const std::invalid_argument& e) {
             out << "Error: " << e.what() << '\n';
